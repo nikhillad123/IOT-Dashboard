@@ -43,10 +43,8 @@ async function registerUser(req, res) {
 
 async function loginUser(req, res) {
     try {
-        // 1. Extract input
         const { email, password } = req.body;
 
-        // 2. Validate input
         if (!email || !password) {
             return res.status(400).json({
                 success: false, // using success for frontend conveneince
@@ -54,10 +52,8 @@ async function loginUser(req, res) {
             });
         }
 
-        // 3. Find user (include password explicitly)
         const user = await userModel.findOne({ email }).select("+password");
 
-        // 4. Check if user exists
         if (!user) {
             return res.status(401).json({
                 success: false,
@@ -65,7 +61,6 @@ async function loginUser(req, res) {
             });
         }
 
-        // 5. Compare password (handled in model)
         const isMatch = await user.comparePassword(password);
 
         if (!isMatch) {
@@ -75,7 +70,6 @@ async function loginUser(req, res) {
             });
         }
 
-        // 6. Generate JWT (include role for RBAC 🔥)
         const token = jwt.sign(
             {
                 userId: user._id,
@@ -85,15 +79,13 @@ async function loginUser(req, res) {
             { expiresIn: "3d" }
         );
 
-        // 7. Set cookie (secure config)
         res.cookie("token", token, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === "production", // only HTTPS in prod
+            secure: process.env.NODE_ENV === "production",
             sameSite: "strict",
             maxAge: 3 * 24 * 60 * 60 * 1000 // 3 days
         });
 
-        // 8. Send response (NO token in body ❌)
         return res.status(200).json({
             success: true,
             message: "Login successful",
