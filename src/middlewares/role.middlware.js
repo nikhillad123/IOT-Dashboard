@@ -29,3 +29,5 @@ function roleMiddleware(allowedRoles) {
         next();
     };
 }
+
+export { roleMiddleware };
