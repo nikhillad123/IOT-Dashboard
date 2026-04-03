@@ -107,4 +107,31 @@ async function loginUser(req, res) {
     }
 }
 
-export { registerUser, loginUser };
+async function getMe(req, res) {
+    try {
+        res.status(200).json({
+            success: true,
+            user: req.user
+        });
+    } catch (error) {
+        res.status(401).json({
+            success: false,
+            message: "Not authenticated"
+        });
+    }
+}
+
+async function logoutUser(req, res) {
+    res.clearCookie("token", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict"
+    });
+
+    res.status(200).json({
+        success: true,
+        message: "Logged out successfully"
+    });
+}
+
+export { registerUser, loginUser, getMe, logoutUser };

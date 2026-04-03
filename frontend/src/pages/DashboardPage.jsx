@@ -83,6 +83,20 @@ function DashboardPage() {
         }
     };
 
+    async function handleLogout() {
+        try {
+            await fetch("http://localhost:3000/api/auth/logout", {
+                method: "POST",
+                credentials: "include"
+            });
+
+            window.location.href = "/";
+
+        } catch (error) {
+            console.log("Logout failed");
+        }
+    }
+
     return (
         <div>
             <h1>Dashboard</h1>
@@ -131,6 +145,8 @@ function DashboardPage() {
                             </button>
                         </li>
                     ))}
+
+                    <button onClick={handleLogout}>Logout</button>
                 </ul>
             )}
         </div>
