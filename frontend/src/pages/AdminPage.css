@@ -1,0 +1,217 @@
+/* AdminPage.css */
+
+.admin-page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+  color: #e2e8f0;
+}
+
+.admin-title {
+  font-size: 28px;
+  font-weight: 800;
+  color: #f8fafc;
+  font-family: 'Georgia', serif;
+  margin-bottom: 28px;
+  letter-spacing: -0.4px;
+}
+
+/* CARDS */
+.admin-card {
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 28px;
+  margin-bottom: 24px;
+}
+
+.admin-card h3 {
+  margin: 0 0 20px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: -0.2px;
+}
+
+/* CREATE USER FORM */
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.form input,
+.form select {
+  flex: 1;
+  min-width: 140px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background-color: #0f172a;
+  color: #f8fafc;
+  font-size: 14px;
+}
+
+.form input:focus,
+.form select:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+.form select option {
+  background-color: #0f172a;
+}
+
+.btn-create {
+  padding: 10px 22px;
+  background-color: #38bdf8;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.btn-create:hover {
+  background-color: #7dd3fc;
+}
+
+/* USERS TABLE */
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.users-table thead tr {
+  border-bottom: 1px solid #334155;
+}
+
+.users-table th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #64748b;
+}
+
+.users-table tbody tr {
+  border-bottom: 1px solid #1e293b;
+  transition: background-color 0.15s ease;
+}
+
+.users-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.users-table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.users-table td {
+  padding: 14px;
+  font-size: 14px;
+  color: #e2e8f0;
+  vertical-align: middle;
+}
+
+.user-name {
+  font-weight: 700;
+  color: #f1f5f9;
+  display: block;
+}
+
+.user-email {
+  font-size: 13px;
+  color: #64748b;
+  display: block;
+  margin-top: 2px;
+}
+
+.role-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.role-badge.admin {
+  background-color: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.role-badge.operator {
+  background-color: rgba(251, 191, 36, 0.1);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.2);
+}
+
+.role-badge.viewer {
+  background-color: rgba(100, 116, 139, 0.12);
+  color: #94a3b8;
+  border: 1px solid rgba(100, 116, 139, 0.25);
+}
+
+.role-select {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background-color: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.role-select:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+.role-select option {
+  background-color: #0f172a;
+}
+
+.btn-delete {
+  padding: 8px 14px;
+  background-color: transparent;
+  border: 1px solid #ef4444;
+  color: #f87171;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-delete:hover {
+  background-color: #ef4444;
+  color: white;
+}
+
+.empty-msg {
+  font-size: 14px;
+  color: #64748b;
+  padding: 12px 0;
+}
+
+@media (max-width: 600px) {
+  .users-table th:nth-child(3),
+  .users-table td:nth-child(3) {
+    display: none;
+  }
+
+  .form input,
+  .form select {
+    min-width: 100%;
+  }
+}
