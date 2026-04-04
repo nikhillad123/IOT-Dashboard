@@ -34,12 +34,19 @@ function App() {
             </ProtectedRoute>
           }
         />
-        
+
         {/* register */}
         <Route path="/register" element={<RegisterPage />} />
 
         {/* admin */}
-        <Route path="/admin" element={<AdminPage />} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminPage />
+            </ProtectedRoute>
+          }
+        />
 
       </Routes>
     </BrowserRouter>
