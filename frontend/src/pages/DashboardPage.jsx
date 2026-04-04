@@ -8,6 +8,15 @@ import {
   deleteDevice,
 } from "../services/device.service";
 import { useAuth } from "../context/AuthContext";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  Legend,
+} from "recharts";
 
 function DashboardPage() {
   const [devices, setDevices] = useState([]);
@@ -18,6 +27,7 @@ function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState("");
   const [formErrors, setFormErrors] = useState({});
+  const [chartData, setChartData] = useState([]);
 
   const totalDevices = devices.length;
 
@@ -40,25 +50,63 @@ function DashboardPage() {
     canToggle: role !== "viewer",
   };
 
-  useEffect(() => {
-    const fetchDevices = async () => {
-      try {
-        setLoading(true);
-        setFetchError("");
-        const data = await getDevices();
-        if (data) {
-          setDevices(data.devices || data);
-        } else {
-          setFetchError("Failed to load devices. Please try again.");
-        }
-      } catch (err) {
-        setFetchError("Something went wrong while fetching devices.");
-      } finally {
-        setLoading(false);
+  // ✅ FETCH FUNCTION (moved outside for reuse)
+  const fetchDevices = async () => {
+    try {
+      setLoading(true);
+      setFetchError("");
+      const data = await getDevices();
+      if (data) {
+        setDevices(data.devices || data);
+      } else {
+        setFetchError("Failed to load devices.");
       }
-    };
+    } catch (err) {
+      setFetchError("Error fetching devices.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  // ✅ INITIAL LOAD
+  useEffect(() => {
     fetchDevices();
+  }, []);
+
+  // 🔥 REAL-TIME SIMULATION (MAIN PART)
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      await fetch("http://localhost:3000/api/devices/simulate", {
+        credentials: "include",
+      });
+
+      const data = await getDevices();
+      const devicesList = data.devices || data;
+      setDevices(devicesList);
+
+      // 👇 ADD THIS
+      if (devicesList.length > 0) {
+        const avgTemp =
+          devicesList.reduce((sum, d) => sum + d.temperature, 0) /
+          devicesList.length;
+
+        const avgHumi =
+          devicesList.reduce((sum, d) => sum + d.humidity, 0) /
+          devicesList.length;
+
+        setChartData(prev => [
+          ...prev.slice(-9), // keep last 10 points
+          {
+            time: new Date().toLocaleTimeString(),
+            temperature: avgTemp,
+            humidity: avgHumi,
+          },
+        ]);
+      }
+
+    }, 5000);
+
+    return () => clearInterval(interval);
   }, []);
 
   // VALIDATION
@@ -251,6 +299,38 @@ function DashboardPage() {
           <h3>Inactive</h3>
           <p>{inactiveDevices}</p>
         </div>
+      </div>
+
+      {/* 📊 CHARTS */}
+      <div className="card">
+        <h3>Sensor Data (Live)</h3>
+
+        {chartData.length === 0 && (
+          <p>Waiting for data...</p>
+        )}
+
+        {chartData.length > 0 && (
+          <LineChart width={700} height={300} data={chartData}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="time" />
+            <YAxis />
+            <Tooltip />
+            <Legend />
+
+            <Line
+              type="monotone"
+              dataKey="temperature"
+              stroke="#ff7300"
+              name="Temperature (°C)"
+            />
+            <Line
+              type="monotone"
+              dataKey="humidity"
+              stroke="#387908"
+              name="Humidity (%)"
+            />
+          </LineChart>
+        )}
       </div>
 
       {/* DEVICE LIST */}

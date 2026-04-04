@@ -158,4 +158,24 @@ async function updateDeviceStatus(req, res) {
     }
 };
 
-export { createDevice, getDevices, updateDevice, deleteDevice, updateDeviceStatus };
+async function simulateDevice(req, res) {
+  try {
+    const devices = await deviceModel.find();
+
+    for (let device of devices) {
+      device.temperature = Math.floor(Math.random() * 10) + 20; // 20–30
+      device.humidity = Math.floor(Math.random() * 20) + 40;   // 40–60
+      device.updatedAt = new Date();
+
+      await device.save();
+    }
+
+    res.json({ message: "Simulated data updated" });
+
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ error: "Simulation failed" });
+  }
+};
+
+export { createDevice, getDevices, updateDevice, deleteDevice, updateDeviceStatus, simulateDevice };
