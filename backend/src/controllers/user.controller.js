@@ -1,11 +1,11 @@
-import mongoose from "mongoose";
+import mongoose from "mongoose"; // To validate MongoDB ObjectId before querying (avoids crashes)
 import userModel from "../models/user.model.js";
 
 async function getCurrentUser(req, res) {
     try {
-        const userId = req.user.userId;
+        const userId = req.user.userId; // comes from JWT middleware, we can use params but user should only be able to access its own data.
 
-        const user = await userModel.findById(userId).select("-password");
+        const user = await userModel.findById(userId).select("-password"); // .select("-password") -> exclude sensitive data, security best practise
 
         if (!user) {
             return res.status(404).json({
@@ -37,12 +37,17 @@ async function updateCurrentUser(req, res) {
             });
         }
 
+        // we have not pass req.body because it prevent unwanted fields update (security)
         const updatedData = {};
 
         if (name) updatedData.name = name;
         if (email) updatedData.email = email;
 
-        const updatedUser = await userModel.findByIdAndUpdate(userId, updatedData, { returnDocument: "after" }).select("-password");
+        const updatedUser = await userModel.findByIdAndUpdate(
+            userId, 
+            updatedData, 
+            { returnDocument: "after" } // Returns updated doc
+        ).select("-password");
 
         if (!updatedUser) {
             return res.status(404).json({
@@ -84,6 +89,8 @@ async function deleteUser(req, res) {
         const userId = req.params.id;
         const adminId = req.user.userId;
 
+        // prevents invalid queries, server crashes
+        // if not validated then mongoose may throw CastError
         const isValid = mongoose.Types.ObjectId.isValid(userId);
 
         if (!isValid) {
@@ -92,6 +99,7 @@ async function deleteUser(req, res) {
             });
         }
 
+        // Prevent admin locking themselves out
         if (adminId.toString() === userId) {
             return res.status(400).json({
                 message: "You cannot delete your own account"
@@ -108,7 +116,7 @@ async function deleteUser(req, res) {
 
         return res.status(200).json({
             message: "User deleted successfully",
-            userId: userId
+            userId: userId // Only returning ID (clean response)
         });
 
     } catch (error) {
@@ -141,6 +149,8 @@ async function updateUserRole(req, res) {
 
         const allowedRoles = ["admin", "operator", "viewer"];
 
+        // Prevents invalid roles
+        // we have not allowed any strings because of Security + data consistency
         if (!allowedRoles.includes(role)) {
             return res.status(400).json({
                 message: "Invalid role"
@@ -156,7 +166,7 @@ async function updateUserRole(req, res) {
         const updatedUser = await userModel.findByIdAndUpdate(
             userId,
             { role },
-            { returnDocument: "after", runValidators: true }
+            { returnDocument: "after", runValidators: true } // "runValidators: true" Ensures schema validation runs
         ).select("-password");
 
         if (!updatedUser) {

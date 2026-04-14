@@ -1,4 +1,3 @@
-import mongoose from "mongoose";
 import deviceModel from "../models/device.model.js";
 
 async function createDevice(req, res) {
@@ -24,7 +23,7 @@ async function createDevice(req, res) {
             status,
             temperature,
             humidity,
-            createdBy: req.user.userId
+            createdBy: req.user.userId // createdBy links device to user (relationship). we store createdBy because of Ownership + filtering + access control
         })
 
         return res.status(201).json({
@@ -41,7 +40,9 @@ async function createDevice(req, res) {
 
 async function getDevices(req, res) {
     try {
-        const devices = await deviceModel.find().populate("createdBy", "name email role").lean();
+        const devices = await deviceModel.find()
+        .populate("createdBy", "name email role") // Replaces createdBy ObjectId with actual user data, we use populate to join related data.
+        .lean(); // Returns plain JS objects instead of Mongoose docs.
 
         return res.status(200).json({
             message: "Devices fetched successfully",
@@ -142,8 +143,8 @@ async function updateDeviceStatus(req, res) {
             });
         }
 
+        // we are not using findByIdAndUpdate because we want middleware/hooks to run, modify multiple fields, More control.
         device.status = status;
-
         await device.save();
 
         return res.status(200).json({

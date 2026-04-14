@@ -13,14 +13,17 @@ function App() {
       <Routes>
 
         {/* Homepage (for now blank or simple) */}
-        <Route path="/" element={<Home />} />
+        <Route 
+          path="/" 
+          element={<Home />} 
+        />
 
         {/* Login */}
         <Route
           path="/login"
           element={
             <PublicRoute>
-              <LoginPage />
+              <LoginPage /> {/* we use public routes here because if user is already logged in then it prevents user from seeing login page again */}
             </PublicRoute>
           }
         />
@@ -30,13 +33,16 @@ function App() {
           path="/dashboard"
           element={
             <ProtectedRoute>
-              <DashboardPage />
+              <DashboardPage /> {/* we use protected routes here because if user is not logged in then we prevent it from seeing dashboard and sent him to loginpage */}
             </ProtectedRoute>
           }
         />
 
         {/* register */}
-        <Route path="/register" element={<RegisterPage />} />
+        <Route 
+          path="/register" 
+          element={<RegisterPage />} 
+        />
 
         {/* admin */}
         <Route
